@@ -1,58 +1,120 @@
+.bgtube-player,
 .youtube-player {
-    position: relative;
-    padding-bottom: 56.25%;
-    height: 0;
-    overflow: hidden;
-	width; 100%;
-    max-width: 100%;
-	margin-right: auto !important;
-	margin-left: auto !important;
-	margin-bottom: 20px !important;
+	position: relative;
 	display: block;
+	width: 100%;
+	max-width: 100%;
+	aspect-ratio: 16 / 9;
+	margin: 0 auto 1.25rem;
+	overflow: hidden;
+	background: #000;
 	clear: both;
 }
 
-.youtube-player iframe {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 100;
-    background: transparent;
+.bgtube-player .bgtube-trigger,
+.bgtube-player .bgtube-fallback,
+.bgtube-player .bgtube-iframe,
+.youtube-player .bgtube-trigger,
+.youtube-player .bgtube-fallback,
+.youtube-player .bgtube-iframe {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	box-sizing: border-box;
 }
 
-.youtube-player img {
-    object-fit: cover;
-    display: block;
-    left: 0;
-    bottom: 0;
-    margin: auto;
-    max-width: 100%;
-    width: 100%;
-    position: absolute;
-    right: 0;
-    top: 0;
-    border: none;
-    height: auto;
-    cursor: pointer;
-    -webkit-transition: 0.4s all;
-    -moz-transition: 0.4s all;
-    transition: 0.4s all;
+.bgtube-player .bgtube-trigger,
+.youtube-player .bgtube-trigger {
+	overflow: hidden;
+	cursor: pointer;
+	background: #000;
+	color: #fff;
 }
 
-.youtube-player img:hover {
-    -webkit-filter: brightness(75%);
+.bgtube-player .bgtube-thumbnail,
+.youtube-player .bgtube-thumbnail {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	object-fit: cover;
+	border: 0;
+	transition: filter 180ms ease;
 }
 
-.youtube-player .play {
-    height: 72px;
-    width: 72px;
-    left: 50%;
-    top: 50%;
-    margin-left: -36px;
-    margin-top: -36px;
-    position: absolute;
-    background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAMAAABiM0N1AAAAdVBMVEUAAAD09PQODg78/PwAAAAAAABra2tHcEwrKyvq6uqfn58AAAAAAAAAAABRUVHx8fHFxcUAAAAAAACwsLBfX18AAABHR0cAAADPz8+Xl5c9PT3c3NwAAAAAAAAWFhalpaW9vb36+vqBgYEAAADZ2dkA8Qv///+SfQTuAAAAJXRSTlOz+7f+pgbNAL333CuBQsb56a1N4sqUxBft2sHxaFu43ub905rw886WuAAAAvJJREFUWMOtmOd6qzAMhsUwZc8ASQghow/3f4nns4CehDJT60+W81rLwhJ9LYgX1H5uJkSJmft14C2tpbkfytQ3aSSmn5b7QCLwaUb8QGwGibrXxbbcW+Vobas51c217F6vWmwCibTDhJnTjsTJwg6VinWQ92Rd3F+UnuWyXk9vBSQujMnu/C8tPlmFrRPpdmGdYo2/vGeMuoglUJljie4a3d7F2NFFp6fhgk15OQ/ypHcsXnw8TAftcORNLOkpbw4UIPX0hjEhzUrIqAZKJcE0KJDe+R72WxDW+Vt6KpgCSc5ZLrldaUWuN7nd+Y30A/JgV4G43B+0QR4Iq4ZgJN4YVMLPZ5nDIW2SMMJa6GSW7yCBuNuwKypoo5xBcuCnXLyBkId61e2xmQT9K8Tu8gry8EMG/4S0Q0L4KcOr9wKCYRYC8aBd8sBfkCn5f1AKw+CgG+0UZIED49IBJBAxF99d94Ku2N1F5EQPqhExg7XcK/CHgcjVHUgqBE8f6QM5sr+lSsRnw0YAwk9AIUJt80kByGcPfaQQqwQv+RJU4iOydKr+xPYq6IDTgJcSoPTn0y9p7yd9jdTpkALks6ubSRBy4rACatjdPkAoH86Mq7nYr9gHdzsoJ4JwzGycVpoFrdmHs4utPEo5reIF0Ip9MadyShcO/mkRZCzZd+IEuJA/MBdAi/Z19viECoInR7EGmrevQH1DLSGTg2avg+biZ3PYTEo4p/QtoGn7dI55It/ixNIm0LR9bff3RBXI/Ktp1960pypnKwu/soTcckTaLUdE2aFVVkaEqsKmrtQqK/7KHkfKHpDqHtnKLhHKrjWsUvPpRat5uWgpu/qpu4yqux4PF/Zoz4U9mriwdy1EtIckOdHvFkJZU9O3WdGeNiuabLPUNX59K1ptbUUrWRnSvzTHBTfH2UJz/CVUteubBwjN2gBheqQB31/3jjTUDVkUjn1Gg6hYDqIMzani3YMohaOxYViXjCHJ7mHdkFej8aFYWPwP5zWcAgPd9LUAAAAASUVORK5CYII=") no-repeat;
-    cursor: pointer;
+.bgtube-player .bgtube-trigger:hover .bgtube-thumbnail,
+.bgtube-player .bgtube-trigger:focus-visible .bgtube-thumbnail,
+.youtube-player .bgtube-trigger:hover .bgtube-thumbnail,
+.youtube-player .bgtube-trigger:focus-visible .bgtube-thumbnail {
+	filter: brightness(.75);
+}
+
+.bgtube-player .bgtube-trigger:focus-visible,
+.youtube-player .bgtube-trigger:focus-visible {
+	outline: 3px solid currentColor;
+	outline-offset: -3px;
+}
+
+.bgtube-player .bgtube-play-icon,
+.youtube-player .bgtube-play-icon {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 4.5rem;
+	height: 3.15rem;
+	transform: translate(-50%, -50%);
+	border-radius: .75rem;
+	background: #f00;
+	pointer-events: none;
+}
+
+.bgtube-player .bgtube-play-icon::after,
+.youtube-player .bgtube-play-icon::after {
+	position: absolute;
+	top: 50%;
+	left: 53%;
+	width: 0;
+	height: 0;
+	transform: translate(-50%, -50%);
+	border-top: .65rem solid transparent;
+	border-bottom: .65rem solid transparent;
+	border-left: 1.05rem solid #fff;
+	content: "";
+}
+
+.bgtube-player .bgtube-iframe,
+.youtube-player .bgtube-iframe {
+	background: #000;
+}
+
+.bgtube-player .bgtube-fallback,
+.youtube-player .bgtube-fallback {
+	display: grid;
+	place-items: center;
+	padding: 1rem;
+	color: #fff;
+	text-align: center;
+	text-decoration: underline;
+}
+
+@supports not (aspect-ratio: 16 / 9) {
+	.bgtube-player,
+	.youtube-player {
+		height: 0;
+		padding-bottom: 56.25%;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.bgtube-player .bgtube-thumbnail,
+	.youtube-player .bgtube-thumbnail {
+		transition: none;
+	}
 }

@@ -1,0 +1,28 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "bgtube/youtube",
+	"version": "2.2.0",
+	"title": "BGTube YouTube",
+	"category": "embed",
+	"icon": "video-alt3",
+	"description": "A privacy-enhanced YouTube video that loads the player only when clicked.",
+	"keywords": [
+		"youtube",
+		"video",
+		"lazy load",
+		"bgtube"
+	],
+	"textdomain": "bgtube",
+	"attributes": {
+		"videoId": {
+			"type": "string",
+			"default": ""
+		},
+		"title": {
+			"type": "string",
+			"default": "YouTube video"
+		}
+	},
+	"editorScript": "file:./editor.js"
+}
