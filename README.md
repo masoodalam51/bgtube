@@ -1,4 +1,4 @@
-# BGTube 2.2.0
+# BGTube
 
 A lightweight WordPress plugin for click-to-load, privacy-enhanced YouTube embeds. Includes a dynamic Gutenberg block and retains the original `[bgtube v="VIDEO_ID"]` shortcode.
 
