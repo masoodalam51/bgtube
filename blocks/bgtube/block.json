@@ -2,26 +2,31 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "bgtube/youtube",
-	"version": "2.2.0",
+	"version": "3.0.0",
 	"title": "BGTube YouTube",
 	"category": "embed",
 	"icon": "video-alt3",
-	"description": "A privacy-enhanced YouTube video that loads the player only when clicked.",
-	"keywords": [
-		"youtube",
-		"video",
-		"lazy load",
-		"bgtube"
-	],
+	"description": "A privacy-friendly YouTube video that loads the player only when clicked.",
+	"keywords": [ "youtube", "video", "lazy load", "bgtube" ],
 	"textdomain": "bgtube",
 	"attributes": {
-		"videoId": {
-			"type": "string",
-			"default": ""
-		},
-		"title": {
-			"type": "string",
-			"default": "YouTube video"
+		"videoId": { "type": "string", "default": "" },
+		"title": { "type": "string", "default": "" },
+		"start": { "type": "string", "default": "" },
+		"ratio": { "type": "string", "default": "", "enum": [ "", "16:9", "4:3", "21:9", "1:1", "9:16" ] },
+		"imageId": { "type": "number", "default": 0 },
+		"imageUrl": { "type": "string", "default": "" }
+	},
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"align": [ "wide", "full" ],
+		"spacing": { "margin": true }
+	},
+	"example": {
+		"attributes": {
+			"videoId": "aqz-KE-bpKQ",
+			"title": "Example video"
 		}
 	},
 	"editorScript": "file:./editor.js"

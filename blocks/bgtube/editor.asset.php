@@ -13,5 +13,5 @@ return array(
 		'wp-components',
 		'wp-i18n',
 	),
-	'version' => '2.2.0',
+	'version'      => '3.0.0',
 );

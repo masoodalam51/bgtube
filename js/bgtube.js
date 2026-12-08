@@ -1,122 +1,114 @@
+/**
+ * BGTube front end. One delegated listener, no per-embed setup, so it also
+ * works for content added after page load (AJAX, infinite scroll, builders).
+ */
 (function () {
 	'use strict';
 
-	var VIDEO_ID_PATTERN = /^[a-zA-Z0-9_-]{11}$/;
+	var VIDEO_ID = /^[a-zA-Z0-9_-]{11}$/;
+	var HOST_PRIVATE = 'https://www.youtube-nocookie.com';
+	var HOST_STANDARD = 'https://www.youtube.com';
+	var warmed = {};
 
-	function createElement(tagName, className) {
-		var element = document.createElement(tagName);
-		if (className) {
-			element.className = className;
-		}
-		return element;
+	function hostFor(player) {
+		// Anything other than an explicit "0" keeps privacy-enhanced mode.
+		return player.getAttribute('data-nocookie') === '0' ? HOST_STANDARD : HOST_PRIVATE;
 	}
 
-	function loadPlayer(container) {
-		if (!container || container.dataset.loaded === 'true') {
+	function loadPlayer(player) {
+		if (player.getAttribute('data-bgtube-loaded') === '1') {
 			return;
 		}
 
-		var videoId = container.dataset.videoId || container.dataset.id || '';
-		if (!VIDEO_ID_PATTERN.test(videoId)) {
+		var id = player.getAttribute('data-video-id') || '';
+		if (!VIDEO_ID.test(id)) {
 			return;
 		}
 
-		var title = container.dataset.videoTitle || 'YouTube video';
-		var iframe = createElement('iframe', 'bgtube-iframe');
-		var params = new URLSearchParams({
-			autoplay: '1',
-			rel: '0',
-			playsinline: '1'
-		});
+		var params = new URLSearchParams({ autoplay: '1', playsinline: '1' });
+		if (player.getAttribute('data-limit-related') !== '0') {
+			params.set('rel', '0');
+		}
 
-		iframe.src = 'https://www.youtube-nocookie.com/embed/' +
-			encodeURIComponent(videoId) + '?' + params.toString();
-		iframe.title = title;
-		iframe.loading = 'lazy';
+		var start = parseInt(player.getAttribute('data-start'), 10);
+		if (start > 0) {
+			params.set('start', String(start));
+		}
 
-		/*
-		 * Error 153 can occur when YouTube receives no Referer/client identity.
-		 * "origin" explicitly sends the site's origin on this cross-origin request.
-		 * Do not use no-referrer for YouTube embeds.
-		 */
-		iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+		if (/^https?:$/.test(window.location.protocol)) {
+			params.set('origin', window.location.origin);
+		}
+
+		var iframe = document.createElement('iframe');
+		iframe.className = 'bgtube-iframe';
+		iframe.src = hostFor(player) + '/embed/' + encodeURIComponent(id) + '?' + params.toString();
+		iframe.title = player.getAttribute('data-video-title') || 'YouTube video';
 		iframe.setAttribute('allow', 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share');
 		iframe.setAttribute('allowfullscreen', '');
-		iframe.setAttribute('frameborder', '0');
 
-		container.dataset.loaded = 'true';
-		container.replaceChildren(iframe);
+		/*
+		 * YouTube Error 153 appears when the embed request carries no Referer.
+		 * Send the site origin explicitly. A site-wide "Referrer-Policy: no-referrer"
+		 * header overrides this and must be relaxed.
+		 */
+		iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+
+		player.setAttribute('data-bgtube-loaded', '1');
+		player.replaceChildren(iframe);
+		iframe.focus();
 	}
 
-	function initPlayer(container) {
-		if (container.dataset.initialized === 'true') {
+	// Open the connection to YouTube just before the visitor is likely to click.
+	function warm(event) {
+		var target = event.target;
+		var trigger = target && target.closest ? target.closest('.bgtube-trigger') : null;
+		var player = trigger ? trigger.closest('.bgtube-player') : null;
+		if (!player) {
 			return;
 		}
 
-		var videoId = container.dataset.videoId || container.dataset.id || '';
-		if (!VIDEO_ID_PATTERN.test(videoId)) {
+		var host = hostFor(player);
+		if (warmed[host]) {
 			return;
 		}
 
-		var title = container.dataset.videoTitle || 'YouTube video';
-		var button = createElement('button', 'bgtube-trigger');
-		button.type = 'button';
-		button.setAttribute('aria-label', 'Play video: ' + title);
+		warmed[host] = true;
+		var link = document.createElement('link');
+		link.rel = 'preconnect';
+		link.href = host;
+		document.head.appendChild(link);
+	}
 
-		var thumbnail = createElement('img', 'bgtube-thumbnail');
-		thumbnail.alt = '';
-		thumbnail.loading = 'lazy';
-		thumbnail.decoding = 'async';
-		thumbnail.dataset.videoId = videoId;
-		thumbnail.dataset.thumbnailLoaded = 'false';
-
-		thumbnail.addEventListener('error', function () {
-			if (!thumbnail.dataset.fallback) {
-				thumbnail.dataset.fallback = 'true';
-				thumbnail.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(videoId) + '/mqdefault.jpg';
-			}
-		});
-
-		var playIcon = createElement('span', 'bgtube-play-icon');
-		playIcon.setAttribute('aria-hidden', 'true');
-
-		button.appendChild(thumbnail);
-		button.appendChild(playIcon);
-		button.addEventListener('click', function () {
-			loadPlayer(container);
-		});
-
-		container.dataset.initialized = 'true';
-		container.replaceChildren(button);
-
-		// Avoid contacting YouTube's image host until this video approaches the viewport.
-		if ('IntersectionObserver' in window) {
-			var thumbnailObserver = new IntersectionObserver(function (entries) {
-				entries.forEach(function (entry) {
-					if (entry.isIntersecting && thumbnail.dataset.thumbnailLoaded !== 'true') {
-						thumbnail.dataset.thumbnailLoaded = 'true';
-						thumbnail.src = 'https://i.ytimg.com/vi/' +
-							encodeURIComponent(videoId) + '/hqdefault.jpg';
-						thumbnailObserver.unobserve(container);
-					}
-				});
-			}, { rootMargin: '300px 0px' });
-
-			thumbnailObserver.observe(container);
-		} else {
-			thumbnail.dataset.thumbnailLoaded = 'true';
-			thumbnail.src = 'https://i.ytimg.com/vi/' +
-				encodeURIComponent(videoId) + '/hqdefault.jpg';
+	document.addEventListener('click', function (event) {
+		if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+			return;
 		}
-	}
 
-	function init() {
-		document.querySelectorAll('.bgtube-player, .youtube-player').forEach(initPlayer);
-	}
+		var target = event.target;
+		var trigger = target && target.closest ? target.closest('.bgtube-trigger') : null;
+		var player = trigger ? trigger.closest('.bgtube-player') : null;
+		if (!player) {
+			return;
+		}
 
-	if (document.readyState === 'loading') {
-		document.addEventListener('DOMContentLoaded', init, { once: true });
-	} else {
-		init();
-	}
+		event.preventDefault();
+		loadPlayer(player);
+	});
+
+	// Links activate on Enter by default. Add Space so it behaves like a button.
+	document.addEventListener('keydown', function (event) {
+		if (event.key !== ' ' && event.key !== 'Spacebar') {
+			return;
+		}
+
+		var target = event.target;
+		var trigger = target && target.closest ? target.closest('.bgtube-trigger') : null;
+		if (trigger) {
+			event.preventDefault();
+			trigger.click();
+		}
+	});
+
+	document.addEventListener('pointerover', warm, { passive: true });
+	document.addEventListener('focusin', warm);
 })();
